@@ -4,7 +4,7 @@ on:
   push:
     branches: [master, develop]
   pull_request:
-    branches: [master]
+    branches: [master, develop]
   workflow_dispatch:
     inputs:
       force_run:
@@ -33,10 +33,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version: ${{ matrix.go }}
 
@@ -44,7 +44,9 @@ jobs:
         run: make deps
 
       - name: Run tests
-        run: go test -v -covermode count -coverprofile cover.out ./...
+        env:
+          CGO_ENABLED: 1
+        run: go test -v -race -covermode atomic -coverprofile cover.out ./...
 
       - name: Send coverage data to Coveralls
         uses: essentialkaos/goveralls-action@v2
@@ -92,10 +94,10 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Go
-        uses: actions/setup-go@v5
+        uses: actions/setup-go@v7
         with:
           go-version: 'stable'
 
@@ -113,7 +115,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Check spelling
         uses: crate-ci/typos@master

@@ -9,6 +9,7 @@ package ministats
 
 import (
 	"fmt"
+	"math"
 )
 
 // ////////////////////////////////////////////////////////////////////////////////// //
@@ -189,4 +190,50 @@ func ExampleData_Percentile() {
 	// Percentile(0): 1
 	// Percentile(90): 34
 	// Percentile(99): 38
+}
+
+func ExampleData_Percentile_nan() {
+	d := NewData(10)
+
+	d.Add(1)
+	d.Add(5)
+	d.Add(9)
+
+	p := d.Percentile(math.NaN(), 50)
+
+	fmt.Printf("Percentile(NaN): %d\n", p[0])
+	fmt.Printf("Percentile(50): %d\n", p[1])
+
+	// Output:
+	// Percentile(NaN): 0
+	// Percentile(50): 5
+}
+
+func ExampleData() {
+	// Zero value is ready to use without initialization
+	var d Data
+
+	d.Add(4)
+	d.Add(8)
+
+	fmt.Printf("Len: %d\n", d.Len())
+	fmt.Printf("Mean: %d\n", d.Mean())
+
+	// Output:
+	// Len: 2
+	// Mean: 6
+}
+
+func ExampleNewData_unbounded() {
+	// Capacity less than or equal to zero keeps all samples
+	d := NewData(0)
+
+	for i := uint64(1); i <= 5; i++ {
+		d.Add(i)
+	}
+
+	fmt.Printf("Len: %d\n", d.Len())
+
+	// Output:
+	// Len: 5
 }
