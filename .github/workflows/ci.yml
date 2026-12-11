@@ -4,7 +4,7 @@ on:
   push:
     branches: [master, develop]
   pull_request:
-    branches: [master]
+    branches: [master, develop]
   workflow_dispatch:
     inputs:
       force_run:
@@ -44,7 +44,9 @@ jobs:
         run: make deps
 
       - name: Run tests
-        run: go test -v -covermode count -coverprofile cover.out ./...
+        env:
+          CGO_ENABLED: 1
+        run: go test -v -race -covermode atomic -coverprofile cover.out ./...
 
       - name: Send coverage data to Coveralls
         uses: essentialkaos/goveralls-action@v2
